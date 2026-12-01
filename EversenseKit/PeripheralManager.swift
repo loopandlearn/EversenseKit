@@ -341,7 +341,7 @@ extension PeripheralManager: CBPeripheralDelegate {
             return true
         }
 
-        cgmManager.updateState { $0.activeAlarms = [response.alarm] }
+        cgmManager.handleAlarm(alarms: EversenseCGMManager.alarms(afterPush: response.alarm, current: cgmManager.state.activeAlarms))
 
         logger.debug("[365] Received alarm", type: .receive)
         return true
@@ -408,6 +408,7 @@ extension PeripheralManager {
         do {
             let _: EversenseE3.SaveBleBondingInformationResponse = try write(EversenseE3.SaveBleBondingInformationPacket())
 
+            cgmManager.readGlucoseAfterConnect(self)
             EversenseE3.fullSync(peripheralManager: self, cgmManager: cgmManager)
             succeedConnect()
         } catch {
@@ -544,6 +545,7 @@ extension PeripheralManager {
             )
 
             securityHandshakeCompleted = true
+            cgmManager.readGlucoseAfterConnect(self)
             Eversense365.fullSync(peripheralManager: self, cgmManager: cgmManager)
             succeedConnect()
 
